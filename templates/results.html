@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Comparison Results</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1em;
+        }
+        th, td {
+            padding: 8px;
+            border: 1px solid #d19797;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .mismatch {
+            background-color: #ffe5e5;
+        }
+        .same {
+            background-color: #e5ffe5;
+        }
+        .info {
+            background-color: #ffffe0;
+        }
+        .flashes {
+            list-style: none;
+            padding: 10px;
+            border: 1px solid #ccc;
+            background-color: #fff3cd;
+            margin-bottom: 20px;
+        }
+        img {
+            max-height: 120px;
+            border: 1px solid #aaa;
+        }
+        button {
+            padding: 5px 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Comparison Results</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <ul class="flashes">
+                {% for message in messages %}
+                    <li class="error">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>Field</th>
+                <th>Excel Value</th>
+                <th>DB Value</th>
+                <th>Status</th>
+                <th>Image</th>
+                <th>Error</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in results %}
+           <tr class="{{ row.Status }}">
+                <td>{{ row.Excel_key }}</td>
+                <td>{{ row.Excel_value }}</td>
+                 <td>{{ row.DB_value }}</td>  
+                <td>{{ row.Status }}</td>
+                
+                <td>
+                    {% if row.Excel_key == 'Journal cover image' %}
+                        {% set cleaned_url = row.Image_URL.split('?')[0] if row.Image_URL else None %}
+                        {% if cleaned_url %}
+                            <img src="{{ cleaned_url | safe }}" alt="Cover Image" width="150" height="200" style="object-fit: cover; border: 1px solid #ccc;">
+                        {% else %}
+                            Cover image not available
+                        {% endif %}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td>{{ row.Error }}</td>
+
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <br>
+    <a href="/">← Upload Another File</a>
+</body>
+</html>
